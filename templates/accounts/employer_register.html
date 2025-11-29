@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Employer Registration - JobPortal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-lg mt-4">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-primary">Employer Account</h2>
+                    <p class="text-muted">Find the best talent for your company</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-medium">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text text-muted small">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ field.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary-custom btn-lg">Register Company</button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted small">Already have an account? <a href="{% url 'accounts:login' %}" class="text-decoration-none fw-medium">Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add bootstrap classes to form fields rendered by Django
+    document.querySelectorAll('input, select, textarea').forEach(element => {
+        if (!element.classList.contains('form-control') && !element.classList.contains('form-select')) {
+            if (element.tagName === 'SELECT') {
+                element.classList.add('form-select');
+            } else if (element.type === 'checkbox') {
+                element.classList.add('form-check-input');
+            } else {
+                element.classList.add('form-control');
+            }
+        }
+    });
+</script>
+{% endblock %}

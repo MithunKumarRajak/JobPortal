@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}Employer Dashboard - JobPortal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-briefcase-fill text-primary me-2"></i>Job Management
+        </h2>
+        <p class="text-muted">Manage your job postings and applications</p>
+    </div>
+    <a href="{% url 'jobs:job_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i> Post New Job
+    </a>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-primary bg-opacity-10 rounded p-3">
+                            <i class="bi bi-briefcase-fill text-primary fs-3"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1">Total Jobs</h6>
+                        <h3 class="mb-0 fw-bold">{{ jobs.count }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-success bg-opacity-10 rounded p-3">
+                            <i class="bi bi-people-fill text-success fs-3"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1">Total Applications</h6>
+                        <h3 class="mb-0 fw-bold">{{ total_applications }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-warning bg-opacity-10 rounded p-3">
+                            <i class="bi bi-clock-fill text-warning fs-3"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1">Pending Review</h6>
+                        <h3 class="mb-0 fw-bold">{{ pending_applications }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Jobs Table -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-0 p-4">
+        <h5 class="fw-bold mb-0"><i class="bi bi-list-ul me-2"></i>Your Job Postings</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4 py-3">Job Title</th>
+                        <th class="py-3">Location</th>
+                        <th class="py-3">Type</th>
+                        <th class="py-3 text-center">Applications</th>
+                        <th class="py-3">Posted Date</th>
+                        <th class="py-3 text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                    <tr>
+                        <td class="ps-4">
+                            <a href="{% url 'jobs:job_detail' slug=job.slug %}" class="fw-bold text-decoration-none text-dark">
+                                {{ job.title }}
+                            </a>
+                        </td>
+                        <td>
+                            <i class="bi bi-geo-alt text-muted me-1"></i>{{ job.location }}
+                        </td>
+                        <td>
+                            {% if job.job_type == 'FT' %}
+                                <span class="badge bg-primary rounded-pill">Full Time</span>
+                            {% elif job.job_type == 'PT' %}
+                                <span class="badge bg-success rounded-pill">Part Time</span>
+                            {% elif job.job_type == 'CT' %}
+                                <span class="badge bg-warning text-dark rounded-pill">Contract</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-info rounded-circle" style="padding: 8px 12px;">
+                                {{ job.application_count }}
+                            </span>
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ job.posted_at|date:"M d, Y" }}</small>
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'jobs:job_edit' slug=job.slug %}" 
+                                   class="btn btn-outline-primary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'jobs:job_delete' slug=job.slug %}" 
+                                   class="btn btn-outline-danger" 
+                                   title="Delete"
+                                   onclick="return confirm('Are you sure you want to delete this job?');">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div class="text-muted mb-3">
+                                <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                <h5>No jobs posted yet</h5>
+                                <p>Start by posting your first job to attract talented candidates.</p>
+                            </div>
+                            <a href="{% url 'jobs:job_create' %}" class="btn btn-primary">
+                                <i class="bi bi-plus-lg me-1"></i>Post Your First Job
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Applications -->
+{% if recent_applications %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 p-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0"><i class="bi bi-file-earmark-person me-2"></i>Recent Applications</h5>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+            {% for application in recent_applications %}
+            <a href="{% url 'jobs:view_application' application_id=application.id %}" 
+               class="list-group-item list-group-item-action p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                 style="width: 40px; height: 40px;">
+                                <i class="bi bi-person-fill text-primary"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">
+                                    {{ application.applicant.get_full_name|default:application.applicant.username }}
+                                </h6>
+                                <small class="text-muted">
+                                    Applied for: <strong>{{ application.job.title }}</strong>
+                                </small>
+                            </div>
+                        </div>
+                        <div class="small text-muted">
+                            <i class="bi bi-clock me-1"></i>{{ application.applied_at|timesince }} ago
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge 
+                            {% if application.status == 'received' %}bg-secondary
+                            {% elif application.status == 'reviewed' %}bg-info
+                            {% elif application.status == 'interview' %}bg-warning text-dark
+                            {% elif application.status == 'offer' %}bg-primary
+                            {% elif application.status == 'hired' %}bg-success
+                            {% elif application.status == 'rejected' %}bg-danger
+                            {% endif %}">
+                            {{ application.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

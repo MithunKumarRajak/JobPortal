@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} - JobPortal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-light rounded p-3 me-3 d-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
+                        <span class="fw-bold text-primary fs-3">{{ job.company.name|slice:":1" }}</span>
+                    </div>
+                    <div>
+                        <h1 class="h3 fw-bold mb-1">{{ job.title }}</h1>
+                        <div class="text-muted">
+                            <span class="me-3"><i class="bi bi-building"></i> {{ job.company.name }}</span>
+                            <span><i class="bi bi-geo-alt"></i> {{ job.location }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-3">Job Description</h5>
+                <div class="text-muted mb-4" style="white-space: pre-line;">
+                    {{ job.description }}
+                </div>
+
+                <h5 class="fw-bold mb-3">Requirements</h5>
+                <div class="text-muted mb-4">
+                    {{ job.requirements|default:"No specific requirements listed."|linebreaks }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-4">Job Overview</h5>
+                
+                <div class="mb-3">
+                    <small class="text-muted d-block">Posted date</small>
+                    <span class="fw-medium">{{ job.posted_at|date:"F j, Y" }}</span>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted d-block">Location</small>
+                    <span class="fw-medium">{{ job.location }}</span>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Job Type</small>
+                    {% if job.job_type == 'FT' %}
+                        <span class="badge bg-primary"><i class="bi bi-briefcase me-1"></i>Full Time</span>
+                    {% elif job.job_type == 'PT' %}
+                        <span class="badge bg-success"><i class="bi bi-clock me-1"></i>Part Time</span>
+                    {% elif job.job_type == 'CT' %}
+                        <span class="badge bg-warning text-dark"><i class="bi bi-file-text me-1"></i>Contract</span>
+                    {% elif job.job_type == 'FL' %}
+                        <span class="badge bg-info text-dark"><i class="bi bi-laptop me-1"></i>Freelance</span>
+                    {% elif job.job_type == 'IN' %}
+                        <span class="badge bg-secondary"><i class="bi bi-mortarboard me-1"></i>Internship</span>
+                    {% elif job.job_type == 'RE' %}
+                        <span class="badge bg-danger"><i class="bi bi-wifi me-1"></i>Remote</span>
+                    {% elif job.job_type == 'TM' %}
+                        <span class="badge bg-dark"><i class="bi bi-calendar-range me-1"></i>Temporary</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ job.get_job_type_display }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-4">
+                    <small class="text-muted d-block">Salary</small>
+                    <span class="fw-medium">{{ job.salary_range|default:"Not specified" }}</span>
+                </div>
+
+                <div class="d-grid gap-2">
+                    {% if user.is_authenticated %}
+                        {% if user.is_jobseeker %}
+                            <a href="{% url 'jobs:apply_job' slug=job.slug %}" class="btn btn-primary-custom btn-lg">Apply Now</a>
+                        {% elif user.is_employer %}
+                            <button class="btn btn-secondary btn-lg" disabled>Employers cannot apply</button>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}?next={% url 'jobs:apply_job' slug=job.slug %}" class="btn btn-primary-custom btn-lg">Login to Apply</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">About {{ job.company.name }}</h5>
+                <p class="text-muted small mb-0">
+                    {{ job.company.description|default:"No company description available." }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
