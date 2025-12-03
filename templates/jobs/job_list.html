@@ -141,7 +141,7 @@
                                             {% if job.salary_min and job.salary_max %}
                                             <span>
                                                 <i class="bi bi-cash me-1"></i>
-                                                ${{ job.salary_min|floatformat:0 }} - ${{ job.salary_max|floatformat:0 }}
+                                                ₹{{ job.salary_min|floatformat:0 }} - ₹{{ job.salary_max|floatformat:0 }}
                                             </span>
                                             {% endif %}
                                         </div>

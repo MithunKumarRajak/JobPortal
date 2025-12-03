@@ -1,5 +1,4 @@
 # JobPortal 🚀
-
 A professional, full-featured job board platform built with Django. Connects job seekers with employers through a modern, responsive interface.
 
 ## ✨ Key Features

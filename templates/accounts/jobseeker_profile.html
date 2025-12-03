@@ -115,7 +115,7 @@
                             <strong><i class="bi bi-cash me-2"></i>Expected Salary:</strong>
                             <p class="text-muted mb-0">
                                 {% if profile.expected_salary %}
-                                    ${{ profile.expected_salary|floatformat:0 }}
+                                    ₹{{ profile.expected_salary|floatformat:0 }}
                                 {% else %}
                                     Not specified
                                 {% endif %}
